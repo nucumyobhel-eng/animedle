@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Guess the anime character: a daily guessing game for 14 anime and manga series.">
+<meta name="description" content="Guess the anime character: a daily guessing game for anime and manga series.">
 <title>Animedle</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -738,6 +738,9 @@ gohs:{ name:"The God of High School", color:"#7c3aed", cols:[["gender","Gender"]
   ]},
 };
 // build the series buttons
+// series with fewer characters than this are hidden until they're filled out
+const MIN_CHARS = 40;
+for(const k in SERIES) if(SERIES[k].chars.length < MIN_CHARS) delete SERIES[k];
 (function(){ const nav=document.querySelector(".series"); for(const k in SERIES){ const b=document.createElement("button"); b.className="sbtn"; b.dataset.s=k; b.setAttribute("aria-pressed","false"); b.style.setProperty("--c",SERIES[k].color); b.innerHTML=`<span class="bar"></span><b></b><small id="cnt-${k}"></small>`; b.querySelector("b").textContent=SERIES[k].name; nav.append(b);} })();
 // turn rows into objects
 for(const k in SERIES){ const s=SERIES[k]; s.chars=s.chars.map(r=>{ const o={name:r[0]}; s.cols.forEach((c,i)=>o[c[0]]=r[i+1]); return o; }); }
@@ -755,6 +758,7 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 const KEY="animedle_trio_v1";
 let ST={series:"aot", mode:"daily", daily:{}, endless:{}, stats:{}};
 try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s) ST=Object.assign(ST,s); }catch(e){}
+if(!SERIES[ST.series]) ST.series=Object.keys(SERIES)[0];
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} };
 function game(){
   const s=ST.series, S=SERIES[s];
