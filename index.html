@@ -95,7 +95,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block
 .cell.name{background:var(--surface2);color:var(--ink);flex-direction:row;justify-content:flex-start;gap:8px;text-align:left}
 .cell.g{background:var(--good)} .cell.p{background:var(--part)} .cell.b{background:var(--bad)}
 .cell .arr{font-size:20px;line-height:1;margin-top:2px;opacity:.95}
-.cell.flip{animation:flip .45s both}
+.cell.flip{animation:flip .8s both}
 @keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px;color:var(--muted);font-weight:700}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -481,7 +481,7 @@ function render(){
   [...g.guesses].reverse().forEach((name,ri)=>{
     const c=S.chars.find(x=>x.name===name); if(!c) return;
     const row=h("div",{class:"row"}, h("div",{class:"cell name"},h("span",{class:"av"},initials(c.name)),h("span",{},c.name)));
-    S.cols.forEach(([k],ci)=>{ const r=compare(k,c,ans,S); const cell=h("div",{class:"cell "+r.cls+(ri===0&&g._fresh?" flip":""), style: ri===0&&g._fresh?`animation-delay:${ci*.12}s`:null}, arr(c[k]).join(", "), r.arrow? h("span",{class:"arr","aria-label":r.arrow==="↑"?"later arc":"earlier arc"},r.arrow):null); row.append(cell); });
+    S.cols.forEach(([k],ci)=>{ const r=compare(k,c,ans,S); const cell=h("div",{class:"cell "+r.cls+(ri===0&&g._fresh?" flip":""), style: ri===0&&g._fresh?`animation-delay:${ci*.3}s`:null}, arr(c[k]).join(", "), r.arrow? h("span",{class:"arr","aria-label":r.arrow==="↑"?"later arc":"earlier arc"},r.arrow):null); row.append(cell); });
     grid.append(row);
   });
   g._fresh=false;
@@ -522,7 +522,7 @@ function guess(name){
     if(ST.mode==="daily"){ const y=new Date(); y.setDate(y.getDate()-1); const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"); st.streak = st.lastDay===yk? st.streak+1 : 1; st.lastDay=g.day; }
     else st.streak++;
     st.best=Math.max(st.best,st.streak);
-    setTimeout(()=>toast(`Correct: ${name}!`), S.cols.length*120+300);
+    setTimeout(()=>toast(`Correct: ${name}!`), S.cols.length*300+700);
   }
   save(); $("#q").value=""; updateList(); render();
   if(!g.won) $("#q").focus();
