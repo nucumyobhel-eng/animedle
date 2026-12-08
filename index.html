@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Guess the anime character: daily guessing game for Attack on Titan, Demon Slayer, Jujutsu Kaisen and Bleach.">
+<title>Animedle Trio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@600&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Layout: one centered column — series switcher, guess box, then a horizontally scrollable guess table. Each series repaints the accent. */
+:root{
+  --bg:#f3f1ec; --surface:#ffffff; --surface2:#ebe8e1; --ink:#1c1a17; --muted:#6b665d; --line:#d9d4ca;
+  --good:#2f9e5b; --part:#e0a526; --bad:#c84b3a; --tile-ink:#ffffff;
+  --accent:#4b5d2f; --accent-ink:#ffffff;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141311; --surface:#1d1c19; --surface2:#28261f; --ink:#f1ede4; --muted:#a49d90; --line:#36332b;
+  --good:#3aa866; --part:#d69a1e; --bad:#b84536; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141311; --surface:#1d1c19; --surface2:#28261f; --ink:#f1ede4; --muted:#a49d90; --line:#36332b;
+  --good:#3aa866; --part:#d69a1e; --bad:#b84536; color-scheme:dark}
+body[data-s="aot"]{--accent:#556b2f}
+body[data-s="ds"]{--accent:#1f7a68}
+body[data-s="jjk"]{--accent:#4a43c9}
+body[data-s="bleach"]{--accent:#d4560f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-s="aot"]{--accent:#8aa356} :root:not([data-theme="light"]) body[data-s="ds"]{--accent:#3fb39b} :root:not([data-theme="light"]) body[data-s="jjk"]{--accent:#8a83ff} :root:not([data-theme="light"]) body[data-s="bleach"]{--accent:#ff8a3d}}
+:root[data-theme="dark"] body[data-s="aot"]{--accent:#8aa356}
+:root[data-theme="dark"] body[data-s="ds"]{--accent:#3fb39b}
+:root[data-theme="dark"] body[data-s="jjk"]{--accent:#8a83ff}
+:root[data-theme="dark"] body[data-s="bleach"]{--accent:#ff8a3d}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px;transition:background .3s}
+.wrap{max-width:1060px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:18px 6px}
+.logo{font-family:var(--display);font-size:34px;letter-spacing:.02em;line-height:1;text-transform:uppercase}
+.logo span{color:var(--accent);transition:color .3s}
+.spacer{flex:1}
+.modes{display:inline-flex;background:var(--surface2);border-radius:999px;padding:3px}
+.modes button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13px;color:var(--muted)}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+
+.series{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.sbtn{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;transition:border-color .15s,transform .15s}
+.sbtn:hover{transform:translateY(-1px)}
+.sbtn b{font-family:var(--display);font-size:22px;font-weight:400;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.sbtn small{color:var(--muted);font-weight:700;font-size:12px}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.sbtn .bar{height:6px;border-radius:3px;margin-bottom:6px;width:46px}
+.sbtn[data-s="aot"] .bar{background:repeating-linear-gradient(90deg,#556b2f 0 10px,#8b6b3d 10px 20px)}
+.sbtn[data-s="ds"] .bar{background:conic-gradient(#1f7a68 25%,#111 0 50%,#1f7a68 0 75%,#111 0) 0 0/12px 12px}
+.sbtn[data-s="jjk"] .bar{background:linear-gradient(90deg,#4a43c9,#151233)}
+.sbtn[data-s="bleach"] .bar{background:linear-gradient(90deg,#111 0 50%,#e8641c 50%)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
+.status{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:12px}
+.status h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,34px);letter-spacing:.01em;margin:0;line-height:1;text-transform:uppercase}
+.status p{margin:0;color:var(--muted);font-weight:600}
+.guessrow{display:flex;gap:10px;position:relative}
+.combo{flex:1;position:relative;min-width:0}
+.combo input{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);font:700 17px var(--body);padding:0 16px}
+.combo input:focus{border-color:var(--accent);outline:none;background:var(--surface)}
+.list{position:absolute;left:0;right:0;top:56px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.35);max-height:300px;overflow:auto;padding:4px;margin:0;list-style:none}
+.list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:700}
+.list li[aria-selected="true"],.list li:hover{background:var(--surface2)}
+.list li small{color:var(--muted);font-weight:600;margin-left:auto;font-size:12px;text-align:right}
+.av{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font:600 13px var(--mono);color:#fff;background:var(--accent)}
+.go{height:52px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:0 22px;font-size:16px}
+.go[disabled]{opacity:.4;cursor:not-allowed}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--surface2);font-weight:700;font-size:13px}
+.hint{border:1px dashed var(--line);background:none;padding:5px 11px;border-radius:999px;font-weight:700;font-size:13px}
+.hint[disabled]{opacity:.5;cursor:not-allowed}
+.hintout{margin-top:10px;font-weight:700;color:var(--ink)}
+.hintout b{color:var(--accent)}
+
+/* guess table */
+.board{margin-top:18px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.grid{display:grid;gap:6px;min-width:760px}
+.head,.row{display:grid;grid-template-columns:150px repeat(var(--cols),minmax(92px,1fr));gap:6px}
+.head div{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--muted);padding:0 4px;border-bottom:2px solid var(--line);padding-bottom:6px;text-align:center}
+.head div:first-child{text-align:left}
+.cell{min-height:70px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-weight:800;font-size:13px;line-height:1.2;color:var(--tile-ink);position:relative;overflow-wrap:anywhere}
+.cell.name{background:var(--surface2);color:var(--ink);flex-direction:row;justify-content:flex-start;gap:8px;text-align:left}
+.cell.g{background:var(--good)} .cell.p{background:var(--part)} .cell.b{background:var(--bad)}
+.cell .arr{font-size:20px;line-height:1;margin-top:2px;opacity:.95}
+.cell.flip{animation:flip .45s both}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px;color:var(--muted);font-weight:700}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* win */
+.win{margin-top:16px;border-radius:18px;padding:18px;background:color-mix(in srgb,var(--good) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 40%,var(--line));display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.win h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0;line-height:1;text-transform:uppercase}
+.win p{margin:4px 0 0;color:var(--muted);font-weight:700}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{background:var(--surface2);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+.stats span{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.how{margin-top:20px;color:var(--muted);font-size:13px;font-weight:600;max-width:70ch}
+.how b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:900px){.series{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .series{grid-template-columns:1fr;gap:6px}
+  .sbtn{flex-direction:row;align-items:center;gap:10px;padding:10px 12px}
+  .sbtn .bar{margin:0}
+  .sbtn b{font-size:18px}
+  .sbtn small{margin-left:auto}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .go{padding:0 16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Anime<span>dle</span></div>
+    <span class="spacer"></span>
+    <div class="modes" role="group" aria-label="Game mode">
+      <button id="modeDaily" aria-pressed="true">Daily</button>
+      <button id="modeEndless" aria-pressed="false">Endless</button>
+    </div>
+  </header>
+
+  <nav class="series" aria-label="Choose a series">
+    <button class="sbtn" data-s="aot" aria-pressed="false"><span class="bar"></span><b>Attack on Titan</b><small id="cnt-aot"></small></button>
+    <button class="sbtn" data-s="ds" aria-pressed="false"><span class="bar"></span><b>Demon Slayer</b><small id="cnt-ds"></small></button>
+    <button class="sbtn" data-s="jjk" aria-pressed="false"><span class="bar"></span><b>Jujutsu Kaisen</b><small id="cnt-jjk"></small></button>
+    <button class="sbtn" data-s="bleach" aria-pressed="false"><span class="bar"></span><b>Bleach</b><small id="cnt-bleach"></small></button>
+  </nav>
+
+  <section class="panel">
+    <div class="status"><h1 id="title">Guess the character</h1><p id="sub"></p></div>
+    <form class="guessrow" id="form" autocomplete="off">
+      <div class="combo">
+        <input id="q" type="text" placeholder="Type a character name…" aria-label="Character name" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list">
+        <ul class="list" id="list" role="listbox" hidden></ul>
+      </div>
+      <button class="go" id="goBtn" type="submit">Guess</button>
+    </form>
+    <div class="meta">
+      <span class="chip" id="guessCount">0 guesses</span>
+      <button class="hint" id="hint1" type="button" disabled>Hint 1 · after 4 guesses</button>
+      <button class="hint" id="hint2" type="button" disabled>Hint 2 · after 8 guesses</button>
+    </div>
+    <div class="hintout" id="hintOut" hidden></div>
+    <div id="winBox"></div>
+    <div class="board"><div class="grid" id="grid"></div></div>
+    <div class="legend"><span><i style="background:var(--good)"></i>Exact match</span><span><i style="background:var(--part)"></i>Partly matches</span><span><i style="background:var(--bad)"></i>No match</span><span>&#8593; / &#8595; the answer debuted in a later / earlier arc</span></div>
+  </section>
+
+  <p class="how"><b>How to play.</b> Guess the hidden character. Each guess shows how its traits compare to the answer. Daily mode has one character per series each day (the same for everyone); Endless gives a new character every round. Status is as of the end of the manga. Fan-made game, not affiliated with the series' creators or publishers.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+/* ============ DATA ============
+   Values in [] can hold more than one item; sharing some (but not all) gives a yellow tile.
+   Debut arc is ordered, so it also shows an up/down arrow. Status = end of the manga. */
+const SERIES = {
+aot:{ name:"Attack on Titan", cols:[["gender","Gender"],["aff","Affiliation"],["titan","Titan"],["line","Lineage"],["status","Status"],["arc","Debut arc"]],
+  arcs:["Fall of Shiganshina","Battle of Trost","Female Titan","Clash of the Titans","Uprising","Return to Shiganshina","Marley","War for Paradis"],
+  hint1:"aff", hint1Label:"Affiliation",
+  chars:[
+  ["Eren Yeager","Male",["Survey Corps","Yeagerists"],["Attack","Founding","War Hammer"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Mikasa Ackerman","Female",["Survey Corps"],["None"],"Ackerman","Alive","Fall of Shiganshina"],
+  ["Armin Arlert","Male",["Survey Corps"],["Colossal"],"Eldian","Alive","Fall of Shiganshina"],
+  ["Jean Kirstein","Male",["Survey Corps"],["None"],"Eldian","Alive","Fall of Shiganshina"],
+  ["Connie Springer","Male",["Survey Corps"],["None"],"Eldian","Alive","Fall of Shiganshina"],
+  ["Sasha Blouse","Female",["Survey Corps"],["None"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Historia Reiss","Female",["Survey Corps"],["None"],"Royal","Alive","Fall of Shiganshina"],
+  ["Ymir","Female",["Survey Corps"],["Jaw"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Reiner Braun","Male",["Marley Warriors"],["Armored"],"Eldian","Alive","Fall of Shiganshina"],
+  ["Bertholdt Hoover","Male",["Marley Warriors"],["Colossal"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Annie Leonhart","Female",["Marley Warriors"],["Female"],"Eldian","Alive","Fall of Shiganshina"],
+  ["Marco Bott","Male",["Training Corps"],["None"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Grisha Yeager","Male",["Eldian Restorationists"],["Attack","Founding"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Carla Yeager","Female",["Civilian"],["None"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Hannes","Male",["Garrison"],["None"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Levi Ackerman","Male",["Survey Corps"],["None"],"Ackerman","Alive","Female Titan"],
+  ["Erwin Smith","Male",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Hange Zoë","Unspecified",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Zeke Yeager","Male",["Marley Warriors"],["Beast"],"Royal","Deceased","Clash of the Titans"],
+  ["Kenny Ackerman","Male",["Military Police"],["None"],"Ackerman","Deceased","Uprising"],
+  ["Pieck Finger","Female",["Marley Warriors"],["Cart"],"Eldian","Alive","Return to Shiganshina"],
+  ["Floch Forster","Male",["Survey Corps","Yeagerists"],["None"],"Eldian","Deceased","Return to Shiganshina"],
+  ["Dina Fritz","Female",["Eldian Restorationists"],["Pure Titan"],"Royal","Deceased","Return to Shiganshina"],
+  ["Ymir Fritz","Female",["Ancient Eldia"],["Founding"],"Eldian","Deceased","Return to Shiganshina"],
+  ["Porco Galliard","Male",["Marley Warriors"],["Jaw"],"Eldian","Deceased","Marley"],
+  ["Falco Grice","Male",["Marley Warriors"],["Pure Titan"],"Eldian","Alive","Marley"],
+  ["Gabi Braun","Female",["Marley Warriors"],["None"],"Eldian","Alive","Marley"],
+  ["Theo Magath","Male",["Marleyan Military"],["None"],"Non-Eldian","Deceased","Marley"],
+  ["Willy Tybur","Male",["Tybur Family"],["None"],"Eldian","Deceased","Marley"],
+  ["Lara Tybur","Female",["Tybur Family"],["War Hammer"],"Eldian","Deceased","Marley"],
+  ["Yelena","Female",["Anti-Marley Volunteers","Yeagerists"],["None"],"Non-Eldian","Alive","Marley"],
+  ["Onyankopon","Male",["Anti-Marley Volunteers"],["None"],"Non-Eldian","Alive","Marley"],
+  ["Kiyomi Azumabito","Female",["Hizuru"],["None"],"Non-Eldian","Alive","War for Paradis"],
+  ["Keith Shadis","Male",["Training Corps","Survey Corps"],["None"],"Eldian","Deceased","Fall of Shiganshina"],
+  ["Dot Pixis","Male",["Garrison"],["Pure Titan"],"Eldian","Deceased","Battle of Trost"],
+  ["Ian Dietrich","Male",["Garrison"],["None"],"Eldian","Deceased","Battle of Trost"],
+  ["Petra Ral","Female",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Oluo Bozado","Male",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Gunther Schultz","Male",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Eld Jinn","Male",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Mike Zacharias","Male",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Moblit Berner","Male",["Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Marlo Freudenberg","Male",["Military Police","Survey Corps"],["None"],"Eldian","Deceased","Female Titan"],
+  ["Hitch Dreyse","Female",["Military Police"],["None"],"Eldian","Alive","Female Titan"],
+  ["Kaya","Female",["Civilian"],["None"],"Eldian","Alive","Clash of the Titans"],
+  ["Rod Reiss","Male",["Reiss Family"],["Pure Titan"],"Royal","Deceased","Uprising"],
+  ["Frieda Reiss","Female",["Reiss Family"],["Founding"],"Royal","Deceased","Uprising"],
+  ["Uri Reiss","Male",["Reiss Family"],["Founding"],"Royal","Deceased","Uprising"],
+  ["Traute Carven","Female",["Military Police"],["None"],"Eldian","Deceased","Uprising"],
+  ["Eren Kruger","Male",["Eldian Restorationists"],["Attack"],"Eldian","Deceased","Return to Shiganshina"],
+  ["Colt Grice","Male",["Marley Warriors"],["None"],"Eldian","Deceased","Marley"],
+  ["Udo","Male",["Marley Warriors"],["None"],"Eldian","Deceased","Marley"],
+  ["Zofia","Female",["Marley Warriors"],["None"],"Eldian","Deceased","Marley"],
+  ["Niccolo","Male",["Marleyan Military"],["None"],"Non-Eldian","Alive","War for Paradis"],
+  ]},
+ds:{ name:"Demon Slayer", cols:[["gender","Gender"],["aff","Affiliation"],["rank","Rank"],["style","Breathing / Art"],["status","Status"],["arc","Debut arc"]],
+  arcs:["Final Selection","First Mission","Asakusa","Tsuzumi Mansion","Natagumo Mountain","Rehabilitation Training","Mugen Train","Entertainment District","Swordsmith Village","Hashira Training","Infinity Castle","Sunrise Countdown"],
+  hint1:"style", hint1Label:"Breathing / Art",
+  chars:[
+  ["Tanjiro Kamado","Male",["Demon Slayer Corps","Kamado Family"],"Slayer",["Water","Sun"],"Alive","Final Selection"],
+  ["Nezuko Kamado","Female",["Kamado Family"],"Demon",["Blood Demon Art"],"Alive","Final Selection"],
+  ["Zenitsu Agatsuma","Male",["Demon Slayer Corps"],"Slayer",["Thunder"],"Alive","Final Selection"],
+  ["Inosuke Hashibira","Male",["Demon Slayer Corps"],"Slayer",["Beast"],"Alive","Tsuzumi Mansion"],
+  ["Kanao Tsuyuri","Female",["Demon Slayer Corps"],"Slayer",["Flower"],"Alive","Final Selection"],
+  ["Genya Shinazugawa","Male",["Demon Slayer Corps"],"Slayer",["Demon Consumption"],"Deceased","Final Selection"],
+  ["Giyu Tomioka","Male",["Demon Slayer Corps"],"Hashira",["Water"],"Alive","Final Selection"],
+  ["Sakonji Urokodaki","Male",["Demon Slayer Corps"],"Retired Hashira",["Water"],"Alive","Final Selection"],
+  ["Sabito","Male",["Demon Slayer Corps"],"Trainee",["Water"],"Deceased","Final Selection"],
+  ["Makomo","Female",["Demon Slayer Corps"],"Trainee",["Water"],"Deceased","Final Selection"],
+  ["Hotaru Haganezuka","Male",["Swordsmith Village"],"Swordsmith",["None"],"Alive","Final Selection"],
+  ["Muzan Kibutsuji","Male",["Twelve Kizuki"],"Demon King",["Blood Demon Art"],"Deceased","Asakusa"],
+  ["Tamayo","Female",["Tamayo's group"],"Demon",["Blood Demon Art"],"Deceased","Asakusa"],
+  ["Yushiro","Male",["Tamayo's group"],"Demon",["Blood Demon Art"],"Alive","Asakusa"],
+  ["Shinobu Kocho","Female",["Demon Slayer Corps"],"Hashira",["Insect"],"Deceased","Natagumo Mountain"],
+  ["Rui","Male",["Twelve Kizuki"],"Lower Moon",["Blood Demon Art"],"Deceased","Natagumo Mountain"],
+  ["Murata","Male",["Demon Slayer Corps"],"Slayer",["Water"],"Alive","Natagumo Mountain"],
+  ["Kyojuro Rengoku","Male",["Demon Slayer Corps"],"Hashira",["Flame"],"Deceased","Rehabilitation Training"],
+  ["Tengen Uzui","Male",["Demon Slayer Corps"],"Hashira",["Sound"],"Alive","Rehabilitation Training"],
+  ["Mitsuri Kanroji","Female",["Demon Slayer Corps"],"Hashira",["Love"],"Deceased","Rehabilitation Training"],
+  ["Muichiro Tokito","Male",["Demon Slayer Corps"],"Hashira",["Mist"],"Deceased","Rehabilitation Training"],
+  ["Obanai Iguro","Male",["Demon Slayer Corps"],"Hashira",["Serpent"],"Deceased","Rehabilitation Training"],
+  ["Sanemi Shinazugawa","Male",["Demon Slayer Corps"],"Hashira",["Wind"],"Alive","Rehabilitation Training"],
+  ["Gyomei Himejima","Male",["Demon Slayer Corps"],"Hashira",["Stone"],"Deceased","Rehabilitation Training"],
+  ["Kagaya Ubuyashiki","Male",["Demon Slayer Corps"],"Leader",["None"],"Deceased","Rehabilitation Training"],
+  ["Aoi Kanzaki","Female",["Demon Slayer Corps"],"Slayer",["Unknown"],"Alive","Rehabilitation Training"],
+  ["Enmu","Male",["Twelve Kizuki"],"Lower Moon",["Blood Demon Art"],"Deceased","Rehabilitation Training"],
+  ["Akaza","Male",["Twelve Kizuki"],"Upper Moon",["Blood Demon Art"],"Deceased","Mugen Train"],
+  ["Shinjuro Rengoku","Male",["Demon Slayer Corps"],"Retired Hashira",["Flame"],"Alive","Mugen Train"],
+  ["Daki","Female",["Twelve Kizuki"],"Upper Moon",["Blood Demon Art"],"Deceased","Entertainment District"],
+  ["Gyutaro","Male",["Twelve Kizuki"],"Upper Moon",["Blood Demon Art"],"Deceased","Entertainment District"],
+  ["Doma","Male",["Twelve Kizuki"],"Upper Moon",["Blood Demon Art"],"Deceased","Swordsmith Village"],
+  ["Kokushibo","Male",["Twelve Kizuki"],"Upper Moon",["Moon","Blood Demon Art"],"Deceased","Swordsmith Village"],
+  ["Hantengu","Male",["Twelve Kizuki"],"Upper Moon",["Blood Demon Art"],"Deceased","Swordsmith Village"],
+  ["Gyokko","Male",["Twelve Kizuki"],"Upper Moon",["Blood Demon Art"],"Deceased","Swordsmith Village"],
+  ["Hand Demon","Male",["Demons"],"Demon",["Blood Demon Art"],"Deceased","Final Selection"],
+  ["Susamaru","Female",["Demons"],"Demon",["Blood Demon Art"],"Deceased","Asakusa"],
+  ["Yahaba","Male",["Demons"],"Demon",["Blood Demon Art"],"Deceased","Asakusa"],
+  ["Kyogai","Male",["Demons"],"Former Lower Moon",["Blood Demon Art"],"Deceased","Tsuzumi Mansion"],
+  ["Father Spider Demon","Male",["Demons"],"Demon",["Blood Demon Art"],"Deceased","Natagumo Mountain"],
+  ["Tanjuro Kamado","Male",["Kamado Family"],"Civilian",["Sun"],"Deceased","Natagumo Mountain"],
+  ["Nakime","Female",["Twelve Kizuki"],"Upper Moon",["Blood Demon Art"],"Deceased","Rehabilitation Training"],
+  ["Senjuro Rengoku","Male",["Rengoku Family"],"Civilian",["None"],"Alive","Mugen Train"],
+  ["Hinatsuru","Female",["Uzui Household"],"Kunoichi",["None"],"Alive","Entertainment District"],
+  ["Makio","Female",["Uzui Household"],"Kunoichi",["None"],"Alive","Entertainment District"],
+  ["Suma","Female",["Uzui Household"],"Kunoichi",["None"],"Alive","Entertainment District"],
+  ["Kotetsu","Male",["Swordsmith Village"],"Swordsmith",["None"],"Alive","Swordsmith Village"],
+  ["Kaigaku","Male",["Twelve Kizuki"],"Upper Moon",["Thunder","Blood Demon Art"],"Deceased","Infinity Castle"],
+  ["Kiriya Ubuyashiki","Male",["Demon Slayer Corps"],"Leader",["None"],"Alive","Infinity Castle"],
+  ]},
+jjk:{ name:"Jujutsu Kaisen", cols:[["gender","Gender"],["aff","Affiliation"],["type","Type"],["domain","Domain Expansion"],["status","Status"],["arc","Debut arc"]],
+  arcs:["Beginning","Vs. Mahito","Kyoto Goodwill Event","Death Painting","Hidden Inventory","Shibuya Incident","Perfect Preparation","Culling Game","Shinjuku Showdown"],
+  hint1:"type", hint1Label:"Type",
+  chars:[
+  ["Yuji Itadori","Male",["Tokyo Jujutsu High"],"Vessel","Yes","Alive","Beginning"],
+  ["Megumi Fushiguro","Male",["Tokyo Jujutsu High"],"Sorcerer","Yes","Alive","Beginning"],
+  ["Nobara Kugisaki","Female",["Tokyo Jujutsu High"],"Sorcerer","No","Alive","Beginning"],
+  ["Satoru Gojo","Male",["Tokyo Jujutsu High"],"Sorcerer","Yes","Deceased","Beginning"],
+  ["Ryomen Sukuna","Male",["None"],"Incarnated Sorcerer","Yes","Deceased","Beginning"],
+  ["Kiyotaka Ijichi","Male",["Tokyo Jujutsu High"],"Sorcerer","No","Alive","Beginning"],
+  ["Masamichi Yaga","Male",["Tokyo Jujutsu High"],"Sorcerer","No","Deceased","Beginning"],
+  ["Shoko Ieiri","Female",["Tokyo Jujutsu High"],"Sorcerer","No","Alive","Beginning"],
+  ["Jogo","Male",["Disaster Curses"],"Cursed Spirit","Yes","Deceased","Beginning"],
+  ["Hanami","Male",["Disaster Curses"],"Cursed Spirit","No","Deceased","Beginning"],
+  ["Mahito","Male",["Disaster Curses"],"Cursed Spirit","Yes","Deceased","Beginning"],
+  ["Kenjaku","Male",["Curse Users"],"Curse User","Yes","Deceased","Beginning"],
+  ["Maki Zenin","Female",["Tokyo Jujutsu High","Zenin Clan"],"Sorcerer","No","Alive","Beginning"],
+  ["Toge Inumaki","Male",["Tokyo Jujutsu High"],"Sorcerer","No","Alive","Beginning"],
+  ["Panda","Male",["Tokyo Jujutsu High"],"Cursed Corpse","No","Alive","Beginning"],
+  ["Aoi Todo","Male",["Kyoto Jujutsu High"],"Sorcerer","No","Alive","Beginning"],
+  ["Mai Zenin","Female",["Kyoto Jujutsu High","Zenin Clan"],"Sorcerer","No","Deceased","Beginning"],
+  ["Junpei Yoshino","Male",["Civilian"],"Curse User","No","Deceased","Vs. Mahito"],
+  ["Kento Nanami","Male",["Tokyo Jujutsu High"],"Sorcerer","No","Deceased","Vs. Mahito"],
+  ["Utahime Iori","Female",["Kyoto Jujutsu High"],"Sorcerer","No","Alive","Kyoto Goodwill Event"],
+  ["Kasumi Miwa","Female",["Kyoto Jujutsu High"],"Sorcerer","No","Alive","Kyoto Goodwill Event"],
+  ["Momo Nishimiya","Female",["Kyoto Jujutsu High"],"Sorcerer","No","Alive","Kyoto Goodwill Event"],
+  ["Noritoshi Kamo","Male",["Kyoto Jujutsu High"],"Sorcerer","No","Alive","Kyoto Goodwill Event"],
+  ["Kokichi Muta (Mechamaru)","Male",["Kyoto Jujutsu High"],"Sorcerer","No","Deceased","Kyoto Goodwill Event"],
+  ["Mei Mei","Female",["Freelance"],"Sorcerer","No","Alive","Kyoto Goodwill Event"],
+  ["Choso","Male",["Death Paintings"],"Cursed Womb","No","Deceased","Death Painting"],
+  ["Toji Fushiguro","Male",["Freelance"],"Non-sorcerer","No","Deceased","Hidden Inventory"],
+  ["Suguru Geto","Male",["Curse Users"],"Curse User","No","Deceased","Hidden Inventory"],
+  ["Dagon","Male",["Disaster Curses"],"Cursed Spirit","Yes","Deceased","Shibuya Incident"],
+  ["Ui Ui","Male",["Freelance"],"Sorcerer","No","Alive","Shibuya Incident"],
+  ["Yuki Tsukumo","Female",["Freelance"],"Sorcerer","No","Deceased","Shibuya Incident"],
+  ["Yuta Okkotsu","Male",["Tokyo Jujutsu High"],"Sorcerer","Yes","Alive","Perfect Preparation"],
+  ["Naoya Zenin","Male",["Zenin Clan"],"Sorcerer","No","Deceased","Perfect Preparation"],
+  ["Kinji Hakari","Male",["Tokyo Jujutsu High"],"Sorcerer","Yes","Alive","Perfect Preparation"],
+  ["Kirara Hoshi","Male",["Tokyo Jujutsu High"],"Sorcerer","No","Alive","Perfect Preparation"],
+  ["Hiromi Higuruma","Male",["Culling Game players"],"Sorcerer","Yes","Deceased","Culling Game"],
+  ["Fumihiko Takaba","Male",["Culling Game players"],"Sorcerer","No","Alive","Culling Game"],
+  ["Hajime Kashimo","Male",["Culling Game players"],"Incarnated Sorcerer","No","Deceased","Culling Game"],
+  ["Yorozu","Female",["Culling Game players"],"Incarnated Sorcerer","Yes","Deceased","Culling Game"],
+  ["Eso","Male",["Death Paintings"],"Cursed Womb","No","Deceased","Death Painting"],
+  ["Kechizu","Male",["Death Paintings"],"Cursed Womb","No","Deceased","Death Painting"],
+  ["Riko Amanai","Female",["Civilian"],"Non-sorcerer","No","Deceased","Hidden Inventory"],
+  ["Misato Kuroi","Female",["Civilian"],"Non-sorcerer","No","Deceased","Hidden Inventory"],
+  ["Yu Haibara","Male",["Tokyo Jujutsu High"],"Sorcerer","No","Deceased","Hidden Inventory"],
+  ["Uraume","Unspecified",["Curse Users"],"Incarnated Sorcerer","No","Deceased","Shibuya Incident"],
+  ["Naobito Zenin","Male",["Zenin Clan"],"Sorcerer","No","Deceased","Shibuya Incident"],
+  ["Jiro Awasaka","Male",["Curse Users"],"Curse User","No","Deceased","Shibuya Incident"],
+  ["Haruta Shigemo","Male",["Curse Users"],"Curse User","No","Deceased","Shibuya Incident"],
+  ["Arata Nitta","Male",["Kyoto Jujutsu High"],"Sorcerer","No","Alive","Shibuya Incident"],
+  ["Ogi Zenin","Male",["Zenin Clan"],"Sorcerer","No","Deceased","Perfect Preparation"],
+  ["Jinichi Zenin","Male",["Zenin Clan"],"Sorcerer","No","Deceased","Perfect Preparation"],
+  ["Reggie Star","Male",["Culling Game players"],"Incarnated Sorcerer","No","Deceased","Culling Game"],
+  ["Ryu Ishigori","Male",["Culling Game players"],"Incarnated Sorcerer","No","Deceased","Culling Game"],
+  ["Takako Uro","Female",["Culling Game players"],"Incarnated Sorcerer","No","Deceased","Culling Game"],
+  ]},
+bleach:{ name:"Bleach", cols:[["gender","Gender"],["aff","Affiliation"],["race","Race"],["rank","Rank"],["status","Status"],["arc","Debut arc"]],
+  arcs:["Agent of the Shinigami","Soul Society","Arrancar","Hueco Mundo","Fake Karakura Town","Fullbringer","Thousand-Year Blood War"],
+  hint1:"race", hint1Label:"Race",
+  chars:[
+  ["Ichigo Kurosaki","Male",["Karakura Town"],["Human","Shinigami","Hollow","Quincy"],"Substitute Shinigami","Alive","Agent of the Shinigami"],
+  ["Rukia Kuchiki","Female",["Gotei 13"],["Shinigami"],"Captain","Alive","Agent of the Shinigami"],
+  ["Orihime Inoue","Female",["Karakura Town"],["Human"],"None","Alive","Agent of the Shinigami"],
+  ["Uryu Ishida","Male",["Quincy","Wandenreich"],["Quincy"],"Sternritter","Alive","Agent of the Shinigami"],
+  ["Yasutora Sado","Male",["Karakura Town"],["Human"],"None","Alive","Agent of the Shinigami"],
+  ["Karin Kurosaki","Female",["Karakura Town"],["Human"],"None","Alive","Agent of the Shinigami"],
+  ["Yuzu Kurosaki","Female",["Karakura Town"],["Human"],"None","Alive","Agent of the Shinigami"],
+  ["Isshin Kurosaki","Male",["Karakura Town"],["Shinigami"],"Former Captain","Alive","Agent of the Shinigami"],
+  ["Kon","Male",["Karakura Town"],["Mod Soul"],"None","Alive","Agent of the Shinigami"],
+  ["Kisuke Urahara","Male",["Urahara Shop"],["Shinigami"],"Former Captain","Alive","Agent of the Shinigami"],
+  ["Yoruichi Shihoin","Female",["Urahara Shop"],["Shinigami"],"Former Captain","Alive","Agent of the Shinigami"],
+  ["Renji Abarai","Male",["Gotei 13"],["Shinigami"],"Lieutenant","Alive","Agent of the Shinigami"],
+  ["Byakuya Kuchiki","Male",["Gotei 13"],["Shinigami"],"Captain","Alive","Agent of the Shinigami"],
+  ["Kenpachi Zaraki","Male",["Gotei 13"],["Shinigami"],"Captain","Alive","Soul Society"],
+  ["Toshiro Hitsugaya","Male",["Gotei 13"],["Shinigami"],"Captain","Alive","Soul Society"],
+  ["Rangiku Matsumoto","Female",["Gotei 13"],["Shinigami"],"Lieutenant","Alive","Soul Society"],
+  ["Shunsui Kyoraku","Male",["Gotei 13"],["Shinigami"],"Captain-Commander","Alive","Soul Society"],
+  ["Genryusai Yamamoto","Male",["Gotei 13"],["Shinigami"],"Captain-Commander","Deceased","Soul Society"],
+  ["Jushiro Ukitake","Male",["Gotei 13"],["Shinigami"],"Captain","Deceased","Soul Society"],
+  ["Soi Fon","Female",["Gotei 13"],["Shinigami"],"Captain","Alive","Soul Society"],
+  ["Mayuri Kurotsuchi","Male",["Gotei 13"],["Shinigami"],"Captain","Alive","Soul Society"],
+  ["Nemu Kurotsuchi","Female",["Gotei 13"],["Shinigami"],"Lieutenant","Deceased","Soul Society"],
+  ["Retsu Unohana","Female",["Gotei 13"],["Shinigami"],"Captain","Deceased","Soul Society"],
+  ["Sajin Komamura","Male",["Gotei 13"],["Shinigami"],"Captain","Alive","Soul Society"],
+  ["Ikkaku Madarame","Male",["Gotei 13"],["Shinigami"],"Seated Officer","Alive","Soul Society"],
+  ["Yumichika Ayasegawa","Male",["Gotei 13"],["Shinigami"],"Seated Officer","Alive","Soul Society"],
+  ["Izuru Kira","Male",["Gotei 13"],["Shinigami"],"Lieutenant","Alive","Soul Society"],
+  ["Shuhei Hisagi","Male",["Gotei 13"],["Shinigami"],"Lieutenant","Alive","Soul Society"],
+  ["Momo Hinamori","Female",["Gotei 13"],["Shinigami"],"Lieutenant","Alive","Soul Society"],
+  ["Hanataro Yamada","Male",["Gotei 13"],["Shinigami"],"Seated Officer","Alive","Soul Society"],
+  ["Sosuke Aizen","Male",["Aizen's Army"],["Shinigami","Hollow"],"Former Captain","Alive","Soul Society"],
+  ["Gin Ichimaru","Male",["Aizen's Army"],["Shinigami"],"Former Captain","Deceased","Soul Society"],
+  ["Kaname Tosen","Male",["Aizen's Army"],["Shinigami","Hollow"],"Former Captain","Deceased","Soul Society"],
+  ["Ryuken Ishida","Male",["Quincy"],["Quincy"],"None","Alive","Arrancar"],
+  ["Shinji Hirako","Male",["Visored","Gotei 13"],["Shinigami","Hollow"],"Captain","Alive","Arrancar"],
+  ["Kensei Muguruma","Male",["Visored","Gotei 13"],["Shinigami","Hollow"],"Captain","Alive","Arrancar"],
+  ["Rojuro Otoribashi","Male",["Visored","Gotei 13"],["Shinigami","Hollow"],"Captain","Alive","Arrancar"],
+  ["Hiyori Sarugaki","Female",["Visored"],["Shinigami","Hollow"],"Former Lieutenant","Alive","Arrancar"],
+  ["Grimmjow Jaegerjaquez","Male",["Espada"],["Arrancar"],"Espada","Alive","Arrancar"],
+  ["Ulquiorra Cifer","Male",["Espada"],["Arrancar"],"Espada","Deceased","Arrancar"],
+  ["Coyote Starrk","Male",["Espada"],["Arrancar"],"Espada","Deceased","Arrancar"],
+  ["Tier Harribel","Female",["Espada"],["Arrancar"],"Espada","Alive","Arrancar"],
+  ["Barragan Louisenbairn","Male",["Espada"],["Arrancar"],"Espada","Deceased","Arrancar"],
+  ["Nnoitra Gilga","Male",["Espada"],["Arrancar"],"Espada","Deceased","Arrancar"],
+  ["Szayelaporro Granz","Male",["Espada"],["Arrancar"],"Espada","Deceased","Arrancar"],
+  ["Zommari Rureaux","Male",["Espada"],["Arrancar"],"Espada","Deceased","Arrancar"],
+  ["Aaroniero Arruruerie","Male",["Espada"],["Arrancar"],"Espada","Deceased","Arrancar"],
+  ["Nelliel Tu Odelschwanck","Female",["Espada"],["Arrancar"],"Former Espada","Alive","Hueco Mundo"],
+  ["Kugo Ginjo","Male",["Xcution"],["Human"],"None","Deceased","Fullbringer"],
+  ["Riruka Dokugamine","Female",["Xcution"],["Human"],"None","Alive","Fullbringer"],
+  ["Yhwach","Male",["Wandenreich"],["Quincy"],"Emperor","Deceased","Thousand-Year Blood War"],
+  ["Jugram Haschwalth","Male",["Wandenreich"],["Quincy"],"Sternritter","Deceased","Thousand-Year Blood War"],
+  ["Bazz-B","Male",["Wandenreich"],["Quincy"],"Sternritter","Deceased","Thousand-Year Blood War"],
+  ["As Nodt","Male",["Wandenreich"],["Quincy"],"Sternritter","Deceased","Thousand-Year Blood War"],
+  ["Bambietta Basterbine","Female",["Wandenreich"],["Quincy"],"Sternritter","Deceased","Thousand-Year Blood War"],
+  ["Gremmy Thoumeaux","Male",["Wandenreich"],["Quincy"],"Sternritter","Deceased","Thousand-Year Blood War"],
+  ["Askin Nakk Le Vaar","Male",["Wandenreich"],["Quincy"],"Sternritter","Deceased","Thousand-Year Blood War"],
+  ["Ichibe Hyosube","Male",["Royal Guard"],["Shinigami"],"Royal Guard","Alive","Thousand-Year Blood War"],
+  ["Senjumaru Shutara","Female",["Royal Guard"],["Shinigami"],"Royal Guard","Alive","Thousand-Year Blood War"],
+  ]},
+};// turn rows into objects
+for(const k in SERIES){ const s=SERIES[k]; s.chars=s.chars.map(r=>{ const o={name:r[0]}; s.cols.forEach((c,i)=>o[c[0]]=r[i+1]); return o; }); }
+
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){ const e=document.createElement(tag); if(attrs) for(const k in attrs){ const v=attrs[k]; if(v==null||v===false) continue; if(k==="class") e.className=v; else if(k==="html") e.innerHTML=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v===true?"":v);} kids.flat().forEach(c=>{ if(c!=null&&c!==false) e.append(c.nodeType?c:String(c)); }); return e; }
+const arr=v=>Array.isArray(v)?v:[v];
+const initials=n=>n.replace(/\(.*?\)/g,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const todayKey=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function hash(str){ let x=2166136261; for(const c of str){ x^=c.charCodeAt(0); x=Math.imul(x,16777619); } return x>>>0; }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("on"),1800); }
+
+/* ============ state ============ */
+const KEY="animedle_trio_v1";
+let ST={series:"aot", mode:"daily", daily:{}, endless:{}, stats:{}};
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s) ST=Object.assign(ST,s); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} };
+function game(){
+  const s=ST.series, S=SERIES[s];
+  if(ST.mode==="daily"){
+    const day=todayKey(); let g=ST.daily[s];
+    if(!g||g.day!==day){ g=ST.daily[s]={day, answer:S.chars[hash(day+"|"+s)%S.chars.length].name, guesses:[], won:false, hints:0}; save(); }
+    return g;
+  }
+  let g=ST.endless[s];
+  if(!g||!S.chars.some(c=>c.name===g.answer)){ g=ST.endless[s]=newEndless(s); save(); }
+  return g;
+}
+function newEndless(s, avoid){ const C=SERIES[s].chars; let c; do{ c=C[Math.floor(Math.random()*C.length)].name; }while(C.length>1 && c===avoid); return {answer:c, guesses:[], won:false, hints:0}; }
+function statsOf(s,mode){ const k=s+":"+mode; return ST.stats[k]=ST.stats[k]||{played:0,wins:0,streak:0,best:0,total:0,lastDay:null}; }
+
+/* ============ compare ============ */
+function compare(col, guess, answer, S){
+  if(col==="arc"){ const a=S.arcs.indexOf(answer[col]), g=S.arcs.indexOf(guess[col]);
+    return {cls:a===g?"g":"b", arrow:a===g?"":(a>g?"↑":"↓")}; }
+  const gv=arr(guess[col]), av=arr(answer[col]);
+  const same=gv.length===av.length && gv.every(v=>av.includes(v));
+  if(same) return {cls:"g"};
+  if(gv.some(v=>av.includes(v))) return {cls:"p"};
+  return {cls:"b"};
+}
+
+/* ============ render ============ */
+function render(){
+  const s=ST.series, S=SERIES[s], g=game();
+  document.body.dataset.s=s;
+  document.querySelectorAll(".sbtn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===s)));
+  $("#modeDaily").setAttribute("aria-pressed",String(ST.mode==="daily")); $("#modeEndless").setAttribute("aria-pressed",String(ST.mode==="endless"));
+  for(const k in SERIES) $("#cnt-"+k).textContent=`${SERIES[k].chars.length} characters`+(ST.daily[k]&&ST.daily[k].day===todayKey()&&ST.daily[k].won?" · today solved":"");
+  $("#title").textContent = ST.mode==="daily" ? `${S.name} · Daily` : `${S.name} · Endless`;
+  $("#sub").textContent = ST.mode==="daily" ? `Today's character. A new one at midnight.` : `Guess as many as you like.`;
+  $("#guessCount").textContent = `${g.guesses.length} guess${g.guesses.length===1?"":"es"}`;
+  // hints
+  const h1=$("#hint1"), h2=$("#hint2"), n=g.guesses.length;
+  h1.hidden = h2.hidden = g.won;
+  h1.disabled = g.hints>=1 || n<4; h2.disabled = g.hints>=2 || n<8 || g.hints<1;
+  h1.textContent = g.hints>=1? "Hint 1 shown" : n<4? `Hint 1 · in ${4-n} guess${4-n===1?"":"es"}` : "Show hint 1";
+  h2.textContent = g.hints>=2? "Hint 2 shown" : n<8? `Hint 2 · in ${8-n} guess${8-n===1?"":"es"}` : "Show hint 2";
+  const ans=S.chars.find(c=>c.name===g.answer), ho=$("#hintOut");
+  if(g.hints>0){ ho.hidden=false; ho.innerHTML = `${S.hint1Label}: <b>${arr(ans[S.hint1]).join(", ")}</b>` + (g.hints>1? ` &nbsp;·&nbsp; Name starts with <b>${ans.name[0]}</b>`:""); } else ho.hidden=true;
+  // input state
+  $("#q").disabled=g.won; $("#goBtn").disabled=g.won; $("#q").placeholder= g.won? "Solved! Pick another series or play Endless." : "Type a character name…";
+  // board
+  const grid=$("#grid"); grid.innerHTML=""; grid.style.setProperty("--cols",S.cols.length);
+  grid.append(h("div",{class:"head"},h("div",{},"Character"),...S.cols.map(c=>h("div",{},c[1]))));
+  [...g.guesses].reverse().forEach((name,ri)=>{
+    const c=S.chars.find(x=>x.name===name); if(!c) return;
+    const row=h("div",{class:"row"}, h("div",{class:"cell name"},h("span",{class:"av"},initials(c.name)),h("span",{},c.name)));
+    S.cols.forEach(([k],ci)=>{ const r=compare(k,c,ans,S); const cell=h("div",{class:"cell "+r.cls+(ri===0&&g._fresh?" flip":""), style: ri===0&&g._fresh?`animation-delay:${ci*.12}s`:null}, arr(c[k]).join(", "), r.arrow? h("span",{class:"arr","aria-label":r.arrow==="↑"?"later arc":"earlier arc"},r.arrow):null); row.append(cell); });
+    grid.append(row);
+  });
+  g._fresh=false;
+  // win box
+  const wb=$("#winBox"); wb.innerHTML="";
+  if(g.won){ const st=statsOf(s,ST.mode);
+    wb.append(h("div",{class:"win"},
+      h("div",{style:"flex:1;min-width:220px"}, h("h2",{},`It's ${g.answer}!`), h("p",{},`Solved in ${g.guesses.length} guess${g.guesses.length===1?"":"es"}${g.hints?` with ${g.hints} hint${g.hints>1?"s":""}`:""}.`)),
+      h("button",{class:"btn ghost",type:"button",onclick:share},"Copy result"),
+      ST.mode==="endless"? h("button",{class:"btn",type:"button",onclick:()=>{ ST.endless[s]=newEndless(s,g.answer); save(); render(); $("#q").focus(); }},"Next character") :
+        h("button",{class:"btn",type:"button",onclick:()=>{ ST.mode="endless"; save(); render(); }},"Play Endless"),
+      h("div",{class:"stats",style:"flex-basis:100%"},
+        h("div",{},h("b",{},st.wins),h("span",{},"Wins")),
+        h("div",{},h("b",{},st.wins?(st.total/st.wins).toFixed(1):"–"),h("span",{},"Avg guesses")),
+        h("div",{},h("b",{},st.streak),h("span",{},"Streak")),
+        h("div",{},h("b",{},st.best),h("span",{},"Best streak")))));
+  }
+}
+
+/* ============ guessing ============ */
+let matches=[], sel=0;
+function remaining(){ const g=game(); return SERIES[ST.series].chars.filter(c=>!g.guesses.includes(c.name)); }
+function norm(t){ return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function updateList(){
+  const q=norm($("#q").value.trim()), list=$("#list");
+  if(!q){ list.hidden=true; $("#q").setAttribute("aria-expanded","false"); matches=[]; return; }
+  matches=remaining().filter(c=>norm(c.name).split(/[\s()]+/).some(w=>w.startsWith(q)) || norm(c.name).startsWith(q)).slice(0,8);
+  sel=0; list.innerHTML="";
+  if(!matches.length){ list.append(h("li",{style:"cursor:default;color:var(--muted)"},"No character by that name (or already guessed)")); }
+  matches.forEach((c,i)=>list.append(h("li",{role:"option",id:"opt"+i,"aria-selected":String(i===sel),onmousedown:e=>{ e.preventDefault(); guess(c.name); }}, h("span",{class:"av"},initials(c.name)), h("span",{},c.name), h("small",{},arr(c.aff)[0]))));
+  list.hidden=false; $("#q").setAttribute("aria-expanded","true");
+}
+function guess(name){
+  const s=ST.series, S=SERIES[s], g=game(); if(g.won) return;
+  const c=S.chars.find(x=>x.name===name); if(!c||g.guesses.includes(name)) return;
+  g.guesses.push(name); g._fresh=true;
+  if(name===g.answer){ g.won=true; const st=statsOf(s,ST.mode); st.played++; st.wins++; st.total+=g.guesses.length;
+    if(ST.mode==="daily"){ const y=new Date(); y.setDate(y.getDate()-1); const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"); st.streak = st.lastDay===yk? st.streak+1 : 1; st.lastDay=g.day; }
+    else st.streak++;
+    st.best=Math.max(st.best,st.streak);
+    setTimeout(()=>toast(`Correct: ${name}!`), S.cols.length*120+300);
+  }
+  save(); $("#q").value=""; updateList(); render();
+  if(!g.won) $("#q").focus();
+}
+function share(){
+  const s=ST.series, S=SERIES[s], g=game(), ans=S.chars.find(c=>c.name===g.answer);
+  const sq={g:"\u{1F7E9}",p:"\u{1F7E8}",b:"\u{1F7E5}"};
+  const lines=g.guesses.map(n=>{ const c=S.chars.find(x=>x.name===n); return S.cols.map(([k])=>sq[compare(k,c,ans,S).cls]).join(""); });
+  const text=`Animedle · ${S.name} · ${ST.mode==="daily"?g.day:"Endless"}\nSolved in ${g.guesses.length}${g.hints?` (${g.hints} hint${g.hints>1?"s":""})`:""}\n`+lines.join("\n");
+  const done=()=>toast("Result copied");
+  try{ navigator.clipboard.writeText(text).then(done,()=>fallback(text)); }catch(e){ fallback(text); }
+}
+function fallback(text){ const ta=h("textarea",{style:"position:fixed;opacity:0"}); ta.value=text; document.body.append(ta); ta.select(); try{ document.execCommand("copy"); toast("Result copied"); }catch(e){ toast("Couldn't copy — select it manually"); } ta.remove(); }
+
+/* ============ events ============ */
+$("#q").addEventListener("input",updateList);
+$("#q").addEventListener("blur",()=>setTimeout(()=>{ $("#list").hidden=true; $("#q").setAttribute("aria-expanded","false"); },120));
+$("#q").addEventListener("keydown",e=>{
+  if(!matches.length) return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); sel=(sel+(e.key==="ArrowDown"?1:-1)+matches.length)%matches.length;
+    document.querySelectorAll("#list li").forEach((li,i)=>li.setAttribute("aria-selected",String(i===sel))); $("#q").setAttribute("aria-activedescendant","opt"+sel); }
+});
+$("#form").addEventListener("submit",e=>{ e.preventDefault(); if(matches[sel]) guess(matches[sel].name); else if($("#q").value.trim()) toast("Pick a name from the list"); });
+document.querySelectorAll(".sbtn").forEach(b=>b.addEventListener("click",()=>{ ST.series=b.dataset.s; save(); $("#q").value=""; updateList(); render(); }));
+$("#modeDaily").onclick=()=>{ ST.mode="daily"; save(); render(); };
+$("#modeEndless").onclick=()=>{ ST.mode="endless"; save(); render(); };
+$("#hint1").onclick=()=>{ const g=game(); g.hints=Math.max(g.hints,1); save(); render(); };
+$("#hint2").onclick=()=>{ const g=game(); g.hints=2; save(); render(); };
+render();
+window.__adle={SERIES,compare};
+})();
+</script>
+
+</body>
+</html>
