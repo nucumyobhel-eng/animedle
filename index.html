@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Guess the anime character: daily guessing game for Attack on Titan, Demon Slayer, Jujutsu Kaisen and Bleach.">
-<title>Animedle Trio</title>
+<meta name="description" content="Guess the anime character: a daily guessing game for 14 anime and manga series.">
+<title>Animedle</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,27 +15,17 @@
 :root{
   --bg:#f3f1ec; --surface:#ffffff; --surface2:#ebe8e1; --ink:#1c1a17; --muted:#6b665d; --line:#d9d4ca;
   --good:#2f9e5b; --part:#e0a526; --bad:#c84b3a; --tile-ink:#ffffff;
-  --accent:#4b5d2f; --accent-ink:#ffffff;
+  --accent-base:#556b2f; --accent:var(--accent-base); --accent-ink:#ffffff;
   --display:"Anton","Impact","Arial Narrow",sans-serif;
   --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#141311; --surface:#1d1c19; --surface2:#28261f; --ink:#f1ede4; --muted:#a49d90; --line:#36332b;
-  --good:#3aa866; --part:#d69a1e; --bad:#b84536; color-scheme:dark}}
+  --good:#3aa866; --part:#d69a1e; --bad:#b84536; --accent:color-mix(in srgb,var(--accent-base) 62%,#fff); --accent-ink:#141311; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141311; --surface:#1d1c19; --surface2:#28261f; --ink:#f1ede4; --muted:#a49d90; --line:#36332b;
-  --good:#3aa866; --part:#d69a1e; --bad:#b84536; color-scheme:dark}
-body[data-s="aot"]{--accent:#556b2f}
-body[data-s="ds"]{--accent:#1f7a68}
-body[data-s="jjk"]{--accent:#4a43c9}
-body[data-s="bleach"]{--accent:#d4560f}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-s="aot"]{--accent:#8aa356} :root:not([data-theme="light"]) body[data-s="ds"]{--accent:#3fb39b} :root:not([data-theme="light"]) body[data-s="jjk"]{--accent:#8a83ff} :root:not([data-theme="light"]) body[data-s="bleach"]{--accent:#ff8a3d}}
-:root[data-theme="dark"] body[data-s="aot"]{--accent:#8aa356}
-:root[data-theme="dark"] body[data-s="ds"]{--accent:#3fb39b}
-:root[data-theme="dark"] body[data-s="jjk"]{--accent:#8a83ff}
-:root[data-theme="dark"] body[data-s="bleach"]{--accent:#ff8a3d}
-
+  --good:#3aa866; --part:#d69a1e; --bad:#b84536; --accent:color-mix(in srgb,var(--accent-base) 62%,#fff); --accent-ink:#141311; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;margin:0;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px;transition:background .3s}
@@ -51,17 +41,13 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block
 .modes button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13px;color:var(--muted)}
 .modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 
-.series{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
-.sbtn{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;transition:border-color .15s,transform .15s}
+.series{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:14px 0 18px}
+.sbtn{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;transition:border-color .15s,transform .15s}
 .sbtn:hover{transform:translateY(-1px)}
-.sbtn b{font-family:var(--display);font-size:22px;font-weight:400;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.sbtn b{font-family:var(--display);font-size:18px;font-weight:400;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
 .sbtn small{color:var(--muted);font-weight:700;font-size:12px}
 .sbtn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
-.sbtn .bar{height:6px;border-radius:3px;margin-bottom:6px;width:46px}
-.sbtn[data-s="aot"] .bar{background:repeating-linear-gradient(90deg,#556b2f 0 10px,#8b6b3d 10px 20px)}
-.sbtn[data-s="ds"] .bar{background:conic-gradient(#1f7a68 25%,#111 0 50%,#1f7a68 0 75%,#111 0) 0 0/12px 12px}
-.sbtn[data-s="jjk"] .bar{background:linear-gradient(90deg,#4a43c9,#151233)}
-.sbtn[data-s="bleach"] .bar{background:linear-gradient(90deg,#111 0 50%,#e8641c 50%)}
+.sbtn .bar{height:6px;border-radius:3px;margin-bottom:6px;width:46px;background:var(--c)}
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
 .status{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:12px}
@@ -76,7 +62,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block
 .list li[aria-selected="true"],.list li:hover{background:var(--surface2)}
 .list li small{color:var(--muted);font-weight:600;margin-left:auto;font-size:12px;text-align:right}
 .av{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font:600 13px var(--mono);color:#fff;background:var(--accent)}
-.go{height:52px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:0 22px;font-size:16px}
+.go{flex:0 0 auto;height:52px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:0 22px;font-size:16px}
 .go[disabled]{opacity:.4;cursor:not-allowed}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--surface2);font-weight:700;font-size:13px}
@@ -114,13 +100,9 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block
 .how b{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.on{opacity:1;transform:translateX(-50%)}
-@media (max-width:900px){.series{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
-  .series{grid-template-columns:1fr;gap:6px}
-  .sbtn{flex-direction:row;align-items:center;gap:10px;padding:10px 12px}
-  .sbtn .bar{margin:0}
-  .sbtn b{font-size:18px}
-  .sbtn small{margin-left:auto}
+  .series{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .sbtn b{font-size:16px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .go{padding:0 16px}
 }
@@ -140,10 +122,6 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block
   </header>
 
   <nav class="series" aria-label="Choose a series">
-    <button class="sbtn" data-s="aot" aria-pressed="false"><span class="bar"></span><b>Attack on Titan</b><small id="cnt-aot"></small></button>
-    <button class="sbtn" data-s="ds" aria-pressed="false"><span class="bar"></span><b>Demon Slayer</b><small id="cnt-ds"></small></button>
-    <button class="sbtn" data-s="jjk" aria-pressed="false"><span class="bar"></span><b>Jujutsu Kaisen</b><small id="cnt-jjk"></small></button>
-    <button class="sbtn" data-s="bleach" aria-pressed="false"><span class="bar"></span><b>Bleach</b><small id="cnt-bleach"></small></button>
   </nav>
 
   <section class="panel">
@@ -166,7 +144,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block
     <div class="legend"><span><i style="background:var(--good)"></i>Exact match</span><span><i style="background:var(--part)"></i>Partly matches</span><span><i style="background:var(--bad)"></i>No match</span><span>&#8593; / &#8595; the answer is later or higher / earlier or lower (debut arc, grade, division)</span></div>
   </section>
 
-  <p class="how"><b>How to play.</b> Guess the hidden character. Each guess shows how its traits compare to the answer. Daily mode has one character per series each day (the same for everyone); Endless gives a new character every round. Status is as of the end of the manga. Fan-made game, not affiliated with the series' creators or publishers.</p>
+  <p class="how"><b>How to play.</b> Guess the hidden character. Each guess shows how its traits compare to the answer. Daily mode has one character per series each day (the same for everyone); Endless gives a new character every round. Status is as of the end of the manga (or the latest chapters for ongoing series). Fan-made game, not affiliated with the series' creators or publishers.</p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -177,7 +155,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block
    Values in [] can hold more than one item; sharing some (but not all) gives a yellow tile.
    Debut arc is ordered, so it also shows an up/down arrow. Status = end of the manga. */
 const SERIES = {
-aot:{ name:"Attack on Titan", cols:[["gender","Gender"],["aff","Affiliation"],["titan","Titan"],["line","Lineage"],["origin","Origin"],["status","Status"],["arc","Debut arc"]],
+aot:{ name:"Attack on Titan", color:"#556b2f", cols:[["gender","Gender"],["aff","Affiliation"],["titan","Titan"],["line","Lineage"],["origin","Origin"],["status","Status"],["arc","Debut arc"]],
   arcs:["Fall of Shiganshina","Battle of Trost","Female Titan","Clash of the Titans","Uprising","Return to Shiganshina","Marley","War for Paradis"],
   hint1:"aff", hint1Label:"Affiliation",
   chars:[
@@ -240,7 +218,7 @@ aot:{ name:"Attack on Titan", cols:[["gender","Gender"],["aff","Affiliation"],["
   ["Thomas Wagner","Male",["Training Corps"],["None"],"Eldian","Paradis","Deceased","Fall of Shiganshina"],
   ["Tom Ksaver","Male",["Marley Warriors"],["Beast"],"Eldian","Marley","Deceased","War for Paradis"],
   ]},
-ds:{ name:"Demon Slayer", cols:[["gender","Gender"],["race","Race"],["aff","Affiliation"],["rank","Rank"],["style","Breathing / Art"],["status","Status"],["arc","Debut arc"]],
+ds:{ name:"Demon Slayer", color:"#1f7a68", cols:[["gender","Gender"],["race","Race"],["aff","Affiliation"],["rank","Rank"],["style","Breathing / Art"],["status","Status"],["arc","Debut arc"]],
   arcs:["Final Selection","First Mission","Asakusa","Tsuzumi Mansion","Natagumo Mountain","Rehabilitation Training","Mugen Train","Entertainment District","Swordsmith Village","Hashira Training","Infinity Castle","Sunrise Countdown"],
   hint1:"style", hint1Label:"Breathing / Art",
   chars:[
@@ -300,7 +278,7 @@ ds:{ name:"Demon Slayer", cols:[["gender","Gender"],["race","Race"],["aff","Affi
   ["Wakuraba","Male","Demon",["Twelve Kizuki"],"Lower Moon",["Blood Demon Art"],"Deceased","Rehabilitation Training"],
   ["Kamanue","Male","Demon",["Twelve Kizuki"],"Lower Moon",["Blood Demon Art"],"Deceased","Rehabilitation Training"],
   ]},
-jjk:{ name:"Jujutsu Kaisen", cols:[["gender","Gender"],["aff","Affiliation"],["type","Type"],["grade","Grade"],["domain","Domain Expansion"],["status","Status"],["arc","Debut arc"]],
+jjk:{ name:"Jujutsu Kaisen", color:"#4a43c9", cols:[["gender","Gender"],["aff","Affiliation"],["type","Type"],["grade","Grade"],["domain","Domain Expansion"],["status","Status"],["arc","Debut arc"]],
   arcs:["Beginning","Vs. Mahito","Kyoto Goodwill Event","Death Painting","Hidden Inventory","Shibuya Incident","Perfect Preparation","Culling Game","Shinjuku Showdown"],
   hint1:"type", hint1Label:"Type", ord:{"grade":["Grade 4","Grade 3","Semi-Grade 2","Grade 2","Semi-Grade 1","Grade 1","Special Grade"]},
   chars:[
@@ -361,7 +339,7 @@ jjk:{ name:"Jujutsu Kaisen", cols:[["gender","Gender"],["aff","Affiliation"],["t
   ["Atsuya Kusakabe","Male",["Tokyo Jujutsu High"],"Sorcerer","Grade 1","No","Alive","Shibuya Incident"],
   ["Juzo Kumiya","Male",["Curse Users"],"Curse User","Unknown","No","Deceased","Shibuya Incident"],
   ]},
-bleach:{ name:"Bleach", cols:[["gender","Gender"],["aff","Affiliation"],["race","Race"],["rank","Rank"],["div","Division"],["status","Status"],["arc","Debut arc"]],
+bleach:{ name:"Bleach", color:"#d4560f", cols:[["gender","Gender"],["aff","Affiliation"],["race","Race"],["rank","Rank"],["div","Division"],["status","Status"],["arc","Debut arc"]],
   arcs:["Agent of the Shinigami","Soul Society","Arrancar","Hueco Mundo","Fake Karakura Town","Fullbringer","Thousand-Year Blood War"],
   hint1:"race", hint1Label:"Race", ord:{"div":["1","2","3","4","5","6","7","8","9","10","11","12","13"]},
   chars:[
@@ -451,7 +429,316 @@ bleach:{ name:"Bleach", cols:[["gender","Gender"],["aff","Affiliation"],["race",
   ["Gerard Valkyrie","Male",["Wandenreich"],["Quincy"],"Sternritter","None","Deceased","Thousand-Year Blood War"],
   ["Lille Barro","Male",["Wandenreich"],["Quincy"],"Sternritter","None","Deceased","Thousand-Year Blood War"],
   ]},
+fairy:{ name:"Fairy Tail", color:"#c2410c", cols:[["gender","Gender"],["aff","Guild"],["magic","Magic"],["race","Race"],["hair","Hair"],["arc","Debut arc"]],
+  arcs:["Macao","Lullaby","Galuna Island","Phantom Lord","Tower of Heaven","Oración Seis","Edolas","Tenrou Island","Grand Magic Games","Tartaros","Alvarez Empire"],
+  hint1:"magic", hint1Label:"Magic",
+  chars:[
+  ["Natsu Dragneel","Male",["Fairy Tail"],["Fire Dragon Slayer"],"Etherious","Pink","Macao"],
+  ["Lucy Heartfilia","Female",["Fairy Tail"],["Celestial Spirit"],"Human","Blonde","Macao"],
+  ["Happy","Male",["Fairy Tail"],["Aera"],"Exceed","Blue","Macao"],
+  ["Gray Fullbuster","Male",["Fairy Tail"],["Ice-Make","Ice Devil Slayer"],"Human","Black","Macao"],
+  ["Makarov Dreyar","Male",["Fairy Tail"],["Giant","Fairy Law"],"Human","White","Macao"],
+  ["Mirajane Strauss","Female",["Fairy Tail"],["Take Over"],"Human","White","Macao"],
+  ["Elfman Strauss","Male",["Fairy Tail"],["Take Over"],"Human","White","Macao"],
+  ["Cana Alberona","Female",["Fairy Tail"],["Card Magic","Fairy Glitter"],"Human","Brown","Macao"],
+  ["Macao Conbolt","Male",["Fairy Tail"],["Fire Magic"],"Human","Blue","Macao"],
+  ["Loke","Male",["Fairy Tail"],["Celestial Spirit"],"Celestial Spirit","Orange","Macao"],
+  ["Erza Scarlet","Female",["Fairy Tail"],["Requip"],"Human","Red","Lullaby"],
+  ["Lyon Vastia","Male",["Lamia Scale"],["Ice-Make"],"Human","White","Galuna Island"],
+  ["Juvia Lockser","Female",["Fairy Tail","Phantom Lord"],["Water"],"Human","Blue","Phantom Lord"],
+  ["Gajeel Redfox","Male",["Fairy Tail","Phantom Lord"],["Iron Dragon Slayer"],"Human","Black","Phantom Lord"],
+  ["Levy McGarden","Female",["Fairy Tail"],["Solid Script"],"Human","Blue","Phantom Lord"],
+  ["Laxus Dreyar","Male",["Fairy Tail"],["Lightning Dragon Slayer"],"Human","Blonde","Phantom Lord"],
+  ["Jellal Fernandes","Male",["Crime Sorcière"],["Heavenly Body"],"Human","Blue","Tower of Heaven"],
+  ["Wendy Marvell","Female",["Fairy Tail","Cait Shelter"],["Sky Dragon Slayer"],"Human","Blue","Oración Seis"],
+  ["Carla","Female",["Fairy Tail","Cait Shelter"],["Aera"],"Exceed","White","Oración Seis"],
+  ["Jura Neekis","Male",["Lamia Scale"],["Earth"],"Human","None","Oración Seis"],
+  ["Cobra","Male",["Oración Seis","Crime Sorcière"],["Poison Dragon Slayer"],"Human","Red","Oración Seis"],
+  ["Lisanna Strauss","Female",["Fairy Tail"],["Take Over"],"Human","White","Edolas"],
+  ["Pantherlily","Male",["Fairy Tail"],["Aera"],"Exceed","Black","Edolas"],
+  ["Gildarts Clive","Male",["Fairy Tail"],["Crash"],"Human","Orange","Edolas"],
+  ["Zeref Dragneel","Male",["Alvarez Empire"],["Black Magic"],"Human","Black","Tenrou Island"],
+  ["Mavis Vermillion","Female",["Fairy Tail"],["Illusion","Fairy Law"],"Human","Blonde","Tenrou Island"],
+  ["Acnologia","Male",["None"],["Dragon Slayer"],"Dragon","Black","Tenrou Island"],
+  ["Sting Eucliffe","Male",["Sabertooth"],["White Dragon Slayer"],"Human","Blonde","Grand Magic Games"],
+  ["Rogue Cheney","Male",["Sabertooth"],["Shadow Dragon Slayer"],"Human","Black","Grand Magic Games"],
+  ["Yukino Agria","Female",["Sabertooth"],["Celestial Spirit"],"Human","White","Grand Magic Games"],
+  ["Minerva Orlando","Female",["Sabertooth"],["Territory"],"Human","Black","Grand Magic Games"],
+  ["Kagura Mikazuchi","Female",["Mermaid Heel"],["Gravity Change"],"Human","Black","Grand Magic Games"],
+  ["Mard Geer Tartaros","Male",["Tartaros"],["Thorns"],"Etherious","Black","Tartaros"],
+  ["Igneel","Male",["None"],["Fire Dragon"],"Dragon","None","Tartaros"],
+  ["Irene Belserion","Female",["Alvarez Empire"],["Enchantment"],"Human","Red","Alvarez Empire"],
+  ["August","Male",["Alvarez Empire"],["Magic Copy"],"Human","White","Alvarez Empire"],
+  ]},
+db:{ name:"Dragon Ball", color:"#e8740c", cols:[["gender","Gender"],["race","Race"],["aff","Affiliation"],["hair","Hair"],["arc","Debut series"]],
+  arcs:["Dragon Ball","Dragon Ball Z","Dragon Ball Super"],
+  hint1:"race", hint1Label:"Race",
+  chars:[
+  ["Goku","Male",["Saiyan"],["Z Fighters","Turtle School"],"Black","Dragon Ball"],
+  ["Bulma","Female",["Human"],["Capsule Corp"],"Blue","Dragon Ball"],
+  ["Krillin","Male",["Human"],["Z Fighters","Turtle School"],"None","Dragon Ball"],
+  ["Yamcha","Male",["Human"],["Z Fighters"],"Black","Dragon Ball"],
+  ["Master Roshi","Male",["Human"],["Turtle School"],"None","Dragon Ball"],
+  ["Tien Shinhan","Male",["Human"],["Z Fighters","Crane School"],"None","Dragon Ball"],
+  ["Chiaotzu","Male",["Human"],["Z Fighters","Crane School"],"None","Dragon Ball"],
+  ["Chi-Chi","Female",["Human"],["Civilian"],"Black","Dragon Ball"],
+  ["Piccolo","Male",["Namekian"],["Z Fighters"],"None","Dragon Ball"],
+  ["Vegeta","Male",["Saiyan"],["Z Fighters","Frieza Force"],"Black","Dragon Ball Z"],
+  ["Gohan","Male",["Saiyan","Human"],["Z Fighters"],"Black","Dragon Ball Z"],
+  ["Goten","Male",["Saiyan","Human"],["Z Fighters"],"Black","Dragon Ball Z"],
+  ["Trunks","Male",["Saiyan","Human"],["Z Fighters","Capsule Corp"],"Purple","Dragon Ball Z"],
+  ["Raditz","Male",["Saiyan"],["Frieza Force"],"Black","Dragon Ball Z"],
+  ["Nappa","Male",["Saiyan"],["Frieza Force"],"None","Dragon Ball Z"],
+  ["Bardock","Male",["Saiyan"],["Frieza Force"],"Black","Dragon Ball Z"],
+  ["Frieza","Male",["Frieza Race"],["Frieza Force"],"None","Dragon Ball Z"],
+  ["King Cold","Male",["Frieza Race"],["Frieza Force"],"None","Dragon Ball Z"],
+  ["King Kai","Male",["Kai"],["Gods"],"None","Dragon Ball Z"],
+  ["Android 16","Male",["Android"],["Red Ribbon Army"],"Orange","Dragon Ball Z"],
+  ["Android 17","Male",["Android"],["Red Ribbon Army","Pride Troopers"],"Black","Dragon Ball Z"],
+  ["Android 18","Female",["Android"],["Red Ribbon Army","Z Fighters"],"Blonde","Dragon Ball Z"],
+  ["Cell","Male",["Bio-Android"],["Red Ribbon Army"],"None","Dragon Ball Z"],
+  ["Videl","Female",["Human"],["Z Fighters"],"Black","Dragon Ball Z"],
+  ["Mr. Satan","Male",["Human"],["Civilian"],"Black","Dragon Ball Z"],
+  ["Majin Buu","Male",["Majin"],["Babidi's Forces"],"None","Dragon Ball Z"],
+  ["Beerus","Male",["God of Destruction"],["Gods"],"None","Dragon Ball Super"],
+  ["Whis","Male",["Angel"],["Gods"],"White","Dragon Ball Super"],
+  ["Zamasu","Male",["Kai"],["Gods"],"White","Dragon Ball Super"],
+  ["Jiren","Male",["Other"],["Pride Troopers"],"None","Dragon Ball Super"],
+  ["Broly","Male",["Saiyan"],["None"],"Black","Dragon Ball Super"],
+  ]},
+bc:{ name:"Black Clover", color:"#2b2f8f", cols:[["gender","Gender"],["race","Race"],["aff","Squad / Group"],["magic","Magic"],["rank","Rank"],["kingdom","Kingdom"]],
+  arcs:[],
+  hint1:"magic", hint1Label:"Magic",
+  chars:[
+  ["Asta","Male","Human",["Black Bulls"],["Anti-Magic"],"Member",["Clover"]],
+  ["Yuno","Male","Human",["Golden Dawn"],["Wind","Star"],"Member",["Clover","Spade"]],
+  ["Noelle Silva","Female","Human",["Black Bulls"],["Water"],"Member",["Clover"]],
+  ["Yami Sukehiro","Male","Human",["Black Bulls"],["Dark"],"Captain",["Land of the Rising Sun"]],
+  ["Finral Roulacase","Male","Human",["Black Bulls"],["Spatial"],"Member",["Clover"]],
+  ["Magna Swing","Male","Human",["Black Bulls"],["Fire"],"Member",["Clover"]],
+  ["Luck Voltia","Male","Human",["Black Bulls"],["Lightning"],"Member",["Clover"]],
+  ["Vanessa Enoteca","Female","Witch",["Black Bulls"],["Thread"],"Member",["Clover"]],
+  ["Charmy Pappitson","Female","Dwarf",["Black Bulls"],["Cotton","Food"],"Member",["Clover"]],
+  ["Gauche Adlai","Male","Human",["Black Bulls"],["Mirror"],"Member",["Clover"]],
+  ["Gordon Agrippa","Male","Human",["Black Bulls"],["Poison"],"Member",["Clover"]],
+  ["Grey","Female","Human",["Black Bulls"],["Transformation"],"Member",["Clover"]],
+  ["Zora Ideale","Male","Human",["Black Bulls"],["Trap"],"Member",["Clover"]],
+  ["Henry Legolant","Male","Human",["Black Bulls"],["Recombination"],"Member",["Clover"]],
+  ["Secre Swallowtail","Female","Human",["Black Bulls"],["Sealing"],"Member",["Clover"]],
+  ["Julius Novachrono","Male","Human",["Magic Knights"],["Time"],"Wizard King",["Clover"]],
+  ["Fuegoleon Vermillion","Male","Human",["Crimson Lion Kings"],["Fire"],"Captain",["Clover"]],
+  ["Mereoleona Vermillion","Female","Human",["Crimson Lion Kings"],["Fire"],"Captain",["Clover"]],
+  ["Leopold Vermillion","Male","Human",["Crimson Lion Kings"],["Fire"],"Member",["Clover"]],
+  ["Nozel Silva","Male","Human",["Silver Eagles"],["Mercury"],"Captain",["Clover"]],
+  ["William Vangeance","Male","Human",["Golden Dawn"],["World Tree"],"Captain",["Clover"]],
+  ["Mimosa Vermillion","Female","Human",["Golden Dawn"],["Plant"],"Member",["Clover"]],
+  ["Klaus Lunettes","Male","Human",["Golden Dawn"],["Steel"],"Member",["Clover"]],
+  ["Langris Vaude","Male","Human",["Golden Dawn"],["Spatial"],"Vice-Captain",["Clover"]],
+  ["Charlotte Roselei","Female","Human",["Blue Rose"],["Briar"],"Captain",["Clover"]],
+  ["Jack the Ripper","Male","Human",["Green Mantis"],["Slash"],"Captain",["Clover"]],
+  ["Dorothy Unsworth","Female","Witch",["Coral Peacocks"],["Dream"],"Captain",["Clover"]],
+  ["Rill Boismortier","Male","Human",["Azure Deer"],["Painting"],"Captain",["Clover"]],
+  ["Licht","Male","Elf",["Eye of the Midnight Sun"],["Sword"],"Leader",["Clover"]],
+  ["Liebe","Male","Devil",["Black Bulls"],["Anti-Magic"],"Devil",["Underworld"]],
+  ["Lucius Zogratis","Male","Human",["Spade Kingdom"],["Soul"],"Royalty",["Spade"]],
+  ["Dante Zogratis","Male","Human",["Dark Triad"],["Body"],"Dark Triad",["Spade"]],
+  ["Vanica Zogratis","Female","Human",["Dark Triad"],["Blood"],"Dark Triad",["Spade"]],
+  ["Zenon Zogratis","Male","Human",["Dark Triad"],["Bone"],"Dark Triad",["Spade"]],
+  ["Lucifero","Male","Devil",["None"],["Gravity"],"Devil",["Underworld"]],
+  ]},
+opm:{ name:"One Punch Man", color:"#d6a000", cols:[["gender","Gender"],["race","Race"],["aff","Affiliation"],["cls","Hero class"],["arc","Debut arc"]],
+  arcs:["Introduction","Hero Association","Meteor","Deep Sea King","Alien Conquerors","Hero Hunt","Monster Association"],
+  hint1:"aff", hint1Label:"Affiliation", ord:{"cls":["C-Class","B-Class","A-Class","S-Class"]},
+  chars:[
+  ["Saitama","Male","Human",["Hero Association"],"B-Class","Introduction"],
+  ["Genos","Male","Cyborg",["Hero Association"],"S-Class","Introduction"],
+  ["Vaccine Man","Male","Monster",["None"],"None","Introduction"],
+  ["Speed-o'-Sound Sonic","Male","Human",["Ninja"],"None","Hero Association"],
+  ["Silver Fang","Male","Human",["Hero Association"],"S-Class","Meteor"],
+  ["Metal Knight","Male","Human",["Hero Association"],"S-Class","Meteor"],
+  ["Mumen Rider","Male","Human",["Hero Association"],"C-Class","Deep Sea King"],
+  ["Puri-Puri Prisoner","Male","Human",["Hero Association"],"S-Class","Deep Sea King"],
+  ["Deep Sea King","Male","Monster",["Seafolk"],"None","Deep Sea King"],
+  ["Boros","Male","Alien",["Dark Matter Thieves"],"None","Alien Conquerors"],
+  ["Tatsumaki","Female","Esper",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Atomic Samurai","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Bang","Male","Human",["Hero Association"],"S-Class","Meteor"],
+  ["Zombieman","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Child Emperor","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Metal Bat","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Flashy Flash","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Superalloy Darkshine","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Tanktop Master","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Drive Knight","Male","Cyborg",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Pig God","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["Watchdog Man","Male","Human",["Hero Association"],"S-Class","Alien Conquerors"],
+  ["King","Male","Human",["Hero Association"],"S-Class","Hero Hunt"],
+  ["Fubuki","Female","Esper",["Hero Association","Fubuki Group"],"B-Class","Hero Hunt"],
+  ["Garou","Male","Human",["None"],"None","Hero Hunt"],
+  ["Amai Mask","Male","Monster",["Hero Association"],"A-Class","Hero Hunt"],
+  ["Elder Centipede","Male","Monster",["Monster Association"],"None","Hero Hunt"],
+  ["Orochi","Male","Monster",["Monster Association"],"None","Monster Association"],
+  ["Psykos","Female","Esper",["Monster Association"],"None","Monster Association"],
+  ["Gouketsu","Male","Monster",["Monster Association"],"None","Monster Association"],
+  ["Blast","Male","Esper",["Hero Association"],"S-Class","Monster Association"],
+  ]},
+bl:{ name:"Blue Lock", color:"#1d4ed8", cols:[["role","Role"],["pos","Position"],["nat","Nationality"],["hair","Hair"],["arc","Debut arc"]],
+  arcs:["First Selection","Second Selection","Third Selection","U-20 World Cup","Neo Egoist League"],
+  hint1:"pos", hint1Label:"Position",
+  chars:[
+  ["Yoichi Isagi","Player","Forward","Japanese","Black","First Selection"],
+  ["Meguru Bachira","Player","Forward","Japanese","Black","First Selection"],
+  ["Hyoma Chigiri","Player","Forward","Japanese","Red","First Selection"],
+  ["Rensuke Kunigami","Player","Forward","Japanese","Orange","First Selection"],
+  ["Jingo Raichi","Player","Defender","Japanese","Blonde","First Selection"],
+  ["Gurimu Igarashi","Player","Forward","Japanese","Black","First Selection"],
+  ["Okuhito Iemon","Player","Goalkeeper","Japanese","Black","First Selection"],
+  ["Seishiro Nagi","Player","Forward","Japanese","White","First Selection"],
+  ["Reo Mikage","Player","Midfielder","Japanese","Purple","First Selection"],
+  ["Shoei Baro","Player","Forward","Japanese","Black","First Selection"],
+  ["Jinpachi Ego","Staff","None","Japanese","Black","First Selection"],
+  ["Anri Teieri","Staff","None","Japanese","Brown","First Selection"],
+  ["Rin Itoshi","Player","Forward","Japanese","Black","Second Selection"],
+  ["Tabito Karasu","Player","Midfielder","Japanese","Black","Second Selection"],
+  ["Eita Otoya","Player","Forward","Japanese","Black","Second Selection"],
+  ["Ryusei Shidou","Player","Forward","Japanese","Pink","Third Selection"],
+  ["Sae Itoshi","Player","Midfielder","Japanese","Red","U-20 World Cup"],
+  ["Oliver Aiku","Player","Defender","Japanese","Black","U-20 World Cup"],
+  ["Michael Kaiser","Player","Forward","German","Blonde","Neo Egoist League"],
+  ["Alexis Ness","Player","Midfielder","German","Purple","Neo Egoist League"],
+  ["Noel Noa","Coach","Forward","French","Black","Neo Egoist League"],
+  ["Julian Loki","Player","Forward","French","Black","Neo Egoist League"],
+  ["Yo Hiori","Player","Midfielder","Japanese","Blonde","Neo Egoist League"],
+  ]},
+tog:{ name:"Tower of God", color:"#0f766e", cols:[["gender","Gender"],["origin","Origin"],["position","Position"],["aff","Affiliation"],["arc","Debut season"]],
+  arcs:["Season 1","Season 2","Season 3"],
+  hint1:"origin", hint1Label:"Origin",
+  chars:[
+  ["Twenty-Fifth Bam","Male","Irregular",["Wave Controller","Fisherman"],["FUG","Wolhaiksong"],"Season 1"],
+  ["Khun Aguero Agnis","Male","Khun Family",["Light Bearer"],["Bam's team"],"Season 1"],
+  ["Rak Wraithraiser","Male","Crocodile",["Spear Bearer"],["Bam's team"],"Season 1"],
+  ["Rachel","Female","Human",["Light Bearer"],["Zahard's Army"],"Season 1"],
+  ["Endorsi Jahad","Female","Zahard Family",["Fisherman"],["Zahard Princesses"],"Season 1"],
+  ["Anaak Jahad","Female","Zahard Family",["Spear Bearer"],["Bam's team"],"Season 1"],
+  ["Yuri Jahad","Female","Zahard Family",["Spear Bearer"],["Zahard Princesses"],"Season 1"],
+  ["Evan Edrok","Male","Human",["Guide"],["Yuri's team"],"Season 1"],
+  ["Hatz","Male","Human",["Fisherman"],["Bam's team"],"Season 1"],
+  ["Shibisu","Male","Human",["Scout"],["Bam's team"],"Season 1"],
+  ["Headon","Male","Guardian",["Guardian"],["The Tower"],"Season 1"],
+  ["Lero-Ro","Male","Human",["Test Director"],["The Tower"],"Season 1"],
+  ["Wangnan","Male","Human",["Fisherman"],["Bam's team"],"Season 2"],
+  ["Hwa Ryun","Female","Human",["Guide"],["FUG"],"Season 2"],
+  ["Yihwa Yeon","Female","Yeon Family",["Wave Controller"],["Bam's team"],"Season 2"],
+  ["Karaka","Male","Human",["Fisherman"],["FUG"],"Season 2"],
+  ["Urek Mazino","Male","Irregular",["Fisherman"],["Wolhaiksong"],"Season 2"],
+  ["Ha Jinsung","Male","Ha Family",["Fisherman"],["FUG"],"Season 2"],
+  ["King Zahard","Male","Zahard Family",["Fisherman"],["Zahard's Army"],"Season 1"],
+  ]},
+mha:{ name:"My Hero Academia", color:"#15803d", cols:[["gender","Gender"],["aff","Affiliation"],["role","Role"],["hair","Hair"],["status","Status"],["arc","Debut arc"]],
+  arcs:["Entrance Exam","U.S.J.","Sports Festival","Hero Killer","Forest Training Camp","Shie Hassaikai","School Festival","Pro Hero","Meta Liberation Army","Paranormal Liberation War","Dark Hero","Final War"],
+  hint1:"aff", hint1Label:"Affiliation",
+  chars:[
+  ["Izuku Midoriya","Male",["U.A. High","Class 1-A"],"Student","Green","Alive","Entrance Exam"],
+  ["Katsuki Bakugo","Male",["U.A. High","Class 1-A"],"Student","Blonde","Alive","Entrance Exam"],
+  ["All Might","Male",["U.A. High","Pro Heroes"],"Pro Hero","Blonde","Alive","Entrance Exam"],
+  ["Ochaco Uraraka","Female",["U.A. High","Class 1-A"],"Student","Brown","Alive","Entrance Exam"],
+  ["Tenya Iida","Male",["U.A. High","Class 1-A"],"Student","Blue","Alive","Entrance Exam"],
+  ["Shoto Todoroki","Male",["U.A. High","Class 1-A"],"Student","Red and White","Alive","Entrance Exam"],
+  ["Eijiro Kirishima","Male",["U.A. High","Class 1-A"],"Student","Red","Alive","Entrance Exam"],
+  ["Denki Kaminari","Male",["U.A. High","Class 1-A"],"Student","Blonde","Alive","Entrance Exam"],
+  ["Momo Yaoyorozu","Female",["U.A. High","Class 1-A"],"Student","Black","Alive","Entrance Exam"],
+  ["Kyoka Jiro","Female",["U.A. High","Class 1-A"],"Student","Purple","Alive","Entrance Exam"],
+  ["Tsuyu Asui","Female",["U.A. High","Class 1-A"],"Student","Green","Alive","Entrance Exam"],
+  ["Fumikage Tokoyami","Male",["U.A. High","Class 1-A"],"Student","Black","Alive","Entrance Exam"],
+  ["Shota Aizawa","Male",["U.A. High","Pro Heroes"],"Teacher","Black","Alive","Entrance Exam"],
+  ["Present Mic","Male",["U.A. High","Pro Heroes"],"Teacher","Blonde","Alive","Entrance Exam"],
+  ["Midnight","Female",["U.A. High","Pro Heroes"],"Teacher","Black","Deceased","Entrance Exam"],
+  ["Tomura Shigaraki","Male",["League of Villains"],"Villain","White","Deceased","U.S.J."],
+  ["Kurogiri","Male",["League of Villains"],"Villain","None","Alive","U.S.J."],
+  ["Endeavor","Male",["Pro Heroes"],"Pro Hero","Red","Alive","Sports Festival"],
+  ["Hitoshi Shinso","Male",["U.A. High"],"Student","Purple","Alive","Sports Festival"],
+  ["Neito Monoma","Male",["U.A. High","Class 1-B"],"Student","Blonde","Alive","Sports Festival"],
+  ["Stain","Male",["None"],"Villain","Black","Alive","Hero Killer"],
+  ["Gran Torino","Male",["Pro Heroes"],"Pro Hero","White","Alive","Hero Killer"],
+  ["Himiko Toga","Female",["League of Villains"],"Villain","Blonde","Deceased","Hero Killer"],
+  ["Dabi","Male",["League of Villains"],"Villain","Black","Alive","Hero Killer"],
+  ["Twice","Male",["League of Villains"],"Villain","Brown","Deceased","Forest Training Camp"],
+  ["Mr. Compress","Male",["League of Villains"],"Villain","Black","Alive","Forest Training Camp"],
+  ["Spinner","Male",["League of Villains"],"Villain","None","Alive","Forest Training Camp"],
+  ["All For One","Male",["League of Villains"],"Villain","None","Deceased","Forest Training Camp"],
+  ["Mirio Togata","Male",["U.A. High","Big Three"],"Student","Blonde","Alive","Shie Hassaikai"],
+  ["Nejire Hado","Female",["U.A. High","Big Three"],"Student","Blue","Alive","Shie Hassaikai"],
+  ["Tamaki Amajiki","Male",["U.A. High","Big Three"],"Student","Black","Alive","Shie Hassaikai"],
+  ["Sir Nighteye","Male",["Pro Heroes"],"Pro Hero","Green","Deceased","Shie Hassaikai"],
+  ["Overhaul","Male",["Shie Hassaikai"],"Villain","Brown","Alive","Shie Hassaikai"],
+  ["Eri","Female",["Shie Hassaikai","U.A. High"],"Civilian","White","Alive","Shie Hassaikai"],
+  ["Gentle Criminal","Male",["None"],"Villain","Brown","Alive","School Festival"],
+  ["Hawks","Male",["Pro Heroes"],"Pro Hero","Blonde","Alive","Pro Hero"],
+  ["Re-Destro","Male",["Meta Liberation Army"],"Villain","Black","Alive","Meta Liberation Army"],
+  ["Mirko","Female",["Pro Heroes"],"Pro Hero","White","Alive","Paranormal Liberation War"],
+  ["Lady Nagant","Female",["None"],"Villain","Black","Alive","Dark Hero"],
+  ["Star and Stripe","Female",["Pro Heroes"],"Pro Hero","Blonde","Deceased","Final War"],
+  ]},
+knb:{ name:"Kuroko's Basketball", color:"#ea580c", cols:[["gender","Gender"],["aff","School"],["pos","Position"],["year","Year"],["title","Title"],["hair","Hair"]],
+  arcs:[],
+  hint1:"aff", hint1Label:"School", ord:{"year":["1st year","2nd year","3rd year"]},
+  chars:[
+  ["Tetsuya Kuroko","Male",["Seirin","Teiko"],"Small Forward","1st year","Generation of Miracles","Light Blue"],
+  ["Taiga Kagami","Male",["Seirin"],"Power Forward","1st year","None","Red"],
+  ["Junpei Hyuga","Male",["Seirin"],"Shooting Guard","2nd year","None","Black"],
+  ["Shun Izuki","Male",["Seirin"],"Point Guard","2nd year","None","Black"],
+  ["Teppei Kiyoshi","Male",["Seirin"],"Center","2nd year","Uncrowned King","Brown"],
+  ["Riko Aida","Female",["Seirin"],"Coach","2nd year","None","Brown"],
+  ["Ryota Kise","Male",["Kaijo","Teiko"],"Small Forward","1st year","Generation of Miracles","Blonde"],
+  ["Yukio Kasamatsu","Male",["Kaijo"],"Point Guard","3rd year","None","Black"],
+  ["Shintaro Midorima","Male",["Shutoku","Teiko"],"Shooting Guard","1st year","Generation of Miracles","Green"],
+  ["Kazunari Takao","Male",["Shutoku"],"Point Guard","1st year","None","Black"],
+  ["Daiki Aomine","Male",["Too","Teiko"],"Power Forward","1st year","Generation of Miracles","Blue"],
+  ["Satsuki Momoi","Female",["Too","Teiko"],"Manager","1st year","None","Pink"],
+  ["Shoichi Imayoshi","Male",["Too"],"Point Guard","3rd year","None","Black"],
+  ["Ryo Sakurai","Male",["Too"],"Shooting Guard","1st year","None","Brown"],
+  ["Kosuke Wakamatsu","Male",["Too"],"Center","2nd year","None","Blonde"],
+  ["Atsushi Murasakibara","Male",["Yosen","Teiko"],"Center","1st year","Generation of Miracles","Purple"],
+  ["Tatsuya Himuro","Male",["Yosen"],"Shooting Guard","2nd year","None","Black"],
+  ["Seijuro Akashi","Male",["Rakuzan","Teiko"],"Point Guard","1st year","Generation of Miracles","Red"],
+  ["Reo Mibuchi","Male",["Rakuzan"],"Shooting Guard","2nd year","Uncrowned King","Black"],
+  ["Kotaro Hayama","Male",["Rakuzan"],"Small Forward","2nd year","Uncrowned King","Blonde"],
+  ["Eikichi Nebuya","Male",["Rakuzan"],"Center","2nd year","Uncrowned King","Black"],
+  ["Chihiro Mayuzumi","Male",["Rakuzan"],"Small Forward","3rd year","None","Gray"],
+  ["Makoto Hanamiya","Male",["Kirisaki Daiichi"],"Point Guard","2nd year","Uncrowned King","Black"],
+  ["Shogo Haizaki","Male",["Fukuda Sogo","Teiko"],"Small Forward","1st year","None","Gray"],
+  ]},
+sd:{ name:"Sakamoto Days", color:"#b91c1c", cols:[["gender","Gender"],["aff","Affiliation"],["role","Role"],["weapon","Fighting style"]],
+  arcs:[],
+  hint1:"aff", hint1Label:"Affiliation",
+  chars:[
+  ["Taro Sakamoto","Male",["Sakamoto Shop"],"Retired Assassin",["Everyday objects","Guns"]],
+  ["Shin Asakura","Male",["Sakamoto Shop"],"Esper",["Mind reading"]],
+  ["Lu Shaotang","Female",["Sakamoto Shop"],"Assassin",["Martial arts"]],
+  ["Heisuke Mashimo","Male",["Sakamoto Shop"],"Assassin",["Sniper rifle"]],
+  ["Aoi Sakamoto","Female",["Sakamoto Family"],"Civilian",["None"]],
+  ["Hana Sakamoto","Female",["Sakamoto Family"],"Civilian",["None"]],
+  ["Nagumo","Male",["The Order"],"Order Member",["Multi-tool","Disguise"]],
+  ["Shishiba","Male",["The Order"],"Order Member",["Martial arts"]],
+  ["Osaragi","Female",["The Order"],"Order Member",["Blades"]],
+  ["Takamura","Male",["The Order"],"Order Member",["Sword"]],
+  ["Slur","Male",["Slur's Group"],"Villain",["Guns"]],
+  ["Kashima","Male",["Slur's Group"],"Villain",["Cyborg arm"]],
+  ]},
+gohs:{ name:"The God of High School", color:"#7c3aed", cols:[["gender","Gender"],["role","Role"],["aff","Affiliation"],["power","Power type"]],
+  arcs:[],
+  hint1:"aff", hint1Label:"Affiliation",
+  chars:[
+  ["Jin Mori","Male","Tournament Fighter",["Main trio"],["Martial arts","Charyeok"]],
+  ["Han Daewi","Male","Tournament Fighter",["Main trio"],["Martial arts"]],
+  ["Yu Mira","Female","Tournament Fighter",["Main trio"],["Sword style"]],
+  ["Park Ilpyo","Male","Tournament Fighter",["Seoul team"],["Martial arts","Charyeok"]],
+  ["Jin Taejin","Male","Elder",["Six Swords"],["Martial arts"]],
+  ["Jegal Taek","Male","Villain",["Nox"],["Key"]],
+  ]},
 };
+// build the series buttons
+(function(){ const nav=document.querySelector(".series"); for(const k in SERIES){ const b=document.createElement("button"); b.className="sbtn"; b.dataset.s=k; b.setAttribute("aria-pressed","false"); b.style.setProperty("--c",SERIES[k].color); b.innerHTML=`<span class="bar"></span><b></b><small id="cnt-${k}"></small>`; b.querySelector("b").textContent=SERIES[k].name; nav.append(b);} })();
 // turn rows into objects
 for(const k in SERIES){ const s=SERIES[k]; s.chars=s.chars.map(r=>{ const o={name:r[0]}; s.cols.forEach((c,i)=>o[c[0]]=r[i+1]); return o; }); }
 
@@ -499,7 +786,7 @@ function compare(col, guess, answer, S){
 /* ============ render ============ */
 function render(){
   const s=ST.series, S=SERIES[s], g=game();
-  document.body.dataset.s=s;
+  document.body.dataset.s=s; document.documentElement.style.setProperty("--accent-base",S.color);
   document.querySelectorAll(".sbtn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===s)));
   $("#modeDaily").setAttribute("aria-pressed",String(ST.mode==="daily")); $("#modeEndless").setAttribute("aria-pressed",String(ST.mode==="endless"));
   for(const k in SERIES) $("#cnt-"+k).textContent=`${SERIES[k].chars.length} characters`+(ST.daily[k]&&ST.daily[k].day===todayKey()&&ST.daily[k].won?" · today solved":"");
